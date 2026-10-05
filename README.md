@@ -41,7 +41,7 @@ The design rests on two results proved in the paper (preprints linked below):
 2. **Soundness (conditional).** When the authority class is *derived* from the authenticated circumstances of a write and never read from the submission, a writer cannot raise its own class by asserting authority, and so cannot displace a value held at a higher class. A writer at the same class can still replace it by writing later, that's the protocol's treatment of co-holders, not an escalation.
 
 Papers:
-- *Predicate-Scoped Authority for Conflict Resolution Between Mutually Untrusted Agents*: [zenodo.org/records/22062440](https://zenodo.org/records/22062440)
+- *Predicate-Scoped Authority for Conflict Resolution Between Mutually Untrusted Agents*: [zenodo.org/records/23169446](https://zenodo.org/records/23169446)
 - *Provenance-Tiered Conflict Resolution in Agent Memory*: [zenodo.org/records/21635490](https://zenodo.org/records/21635490)
 
 ## The core, in three functions
