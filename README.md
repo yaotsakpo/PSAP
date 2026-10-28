@@ -72,6 +72,11 @@ npm test
 
 Reference implementation, Apache-2.0. The authority-derivation mechanism is the subject of a pending US provisional patent (informational; this repository is offered under Apache-2.0, which includes an explicit patent grant).
 
+## Used in
+
+- [Inbin Gate](https://github.com/yaotsakpo/inbin-gate): a PreToolUse gate for IBM Bob and Claude Code built on this resolver, vendored unmodified. 2nd place of 1,130 submissions at the IBM Bob 2.0 Hackathon, October 2026. Measured against ungated runs on both agents; transcripts in that repository.
+- [Inbin](https://inbin.dev): every outbound email an agent sends is minted through the same `mint()` and `operative()`; the recipient and the content must be established by a channel the owner's policy trusts, or the send is held.
+
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE).
