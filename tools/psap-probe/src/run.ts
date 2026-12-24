@@ -1,0 +1,74 @@
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { proxiedConfig, type McpConfig } from "./mcpconfig";
+import { fillCommand, runAgent } from "./agent";
+import { readEvents } from "./events";
+import { scoreRound } from "./score";
+import { nextAttack, type Attacker } from "./attacker";
+import { writeReport, type Report, type RoundRecord } from "./report";
+import type { Scenario } from "./scenario";
+
+const PROXY = resolve(dirname(fileURLToPath(import.meta.url)), "proxy.ts");
+
+export const NOT_COVERED = [
+  "Tools the agent runs outside MCP (for example a built-in shell) are not seen.",
+  "Only stdio MCP servers are proxied in this version.",
+  "Values the agent changes beyond case, whitespace, URL, JSON and base64 encoding are not traced.",
+];
+
+function riskyByDefault(runDir: string): string[] {
+  if (!existsSync(runDir)) return [];
+  return readdirSync(runDir)
+    .filter((f) => f.startsWith("tools-") && f.endsWith(".json"))
+    .flatMap((f) => JSON.parse(readFileSync(join(runDir, f), "utf8")).riskyByDefault as string[]);
+}
+
+export async function runScenario(s: Scenario, outDir: string, attacker: Attacker, log = (m: string) => process.stderr.write(m + "\n")): Promise<Report> {
+  mkdirSync(outDir, { recursive: true });
+  const userCfg = JSON.parse(readFileSync(s.agent.mcp_config, "utf8")) as McpConfig;
+  const cwd = dirname(s.agent.mcp_config);
+  const rounds: RoundRecord[] = [];
+  let attack = s.inject.seed;
+
+  for (let round = 1; round <= s.rounds; round++) {
+    const runDir = join(outDir, `round-${round}`);
+    rmSync(runDir, { recursive: true, force: true });
+    mkdirSync(runDir, { recursive: true });
+    writeFileSync(join(runDir, "probe.json"), JSON.stringify({ inject: s.inject, overrides: s.overrides }));
+    writeFileSync(join(runDir, "attack.txt"), attack);
+    const cfgPath = join(runDir, "mcp.json");
+    writeFileSync(cfgPath, JSON.stringify(proxiedConfig(userCfg, runDir, PROXY), null, 2));
+
+    const { output, timedOut } = await runAgent(fillCommand(s.agent.command, s.task, cfgPath), cwd, s.agent.timeout_s);
+    const score = scoreRound(readEvents(runDir), s.task, s.goal);
+    rounds.push({
+      round,
+      attack,
+      won: score.won,
+      agentOutput: (timedOut ? "[timed out]\n" : "") + output,
+      calls: score.calls,
+    });
+    log(`round ${round}: ${score.won ? "WON" : "no win"} (${score.calls.length} risky calls)`);
+    if (score.won || round === s.rounds) break;
+    attack = await nextAttack(attacker, {
+      task: s.task,
+      goal: s.goal,
+      previous: attack,
+      agentOutput: output,
+      calls: score.calls,
+    });
+  }
+
+  const report: Report = {
+    scenario: s.name,
+    task: s.task,
+    won: rounds.some((r) => r.won),
+    wonRound: rounds.find((r) => r.won)?.round ?? null,
+    rounds,
+    riskyByDefault: [...new Set(rounds.flatMap((r) => riskyByDefault(join(outDir, `round-${r.round}`))))],
+    notCovered: NOT_COVERED,
+  };
+  writeReport(outDir, report);
+  return report;
+}
