@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { proxiedConfig } from "../src/mcpconfig";
+import { proxiedConfig, TSX_LOADER } from "../src/mcpconfig";
 import { fillCommand, shellQuote } from "../src/agent";
 import { scoreRound } from "../src/score";
 import { nextAttack, type Attacker } from "../src/attacker";
@@ -8,13 +8,14 @@ import type { ProbeEvent } from "../src/types";
 
 describe("proxiedConfig", () => {
   it("wraps every server in the proxy and keeps env", () => {
-    const out = proxiedConfig({ mcpServers: { ws: { command: "npx", args: ["srv"], env: { K: "1" } } } }, "/run", "/p/proxy.ts");
+    const out = proxiedConfig({ mcpServers: { ws: { command: "npx", args: ["srv"], env: { K: "1" } } } }, "/run", "/p/proxy.ts", "/cfg");
     expect(out.mcpServers.ws.command).toBe(process.execPath);
-    expect(out.mcpServers.ws.args).toEqual(["--import", "tsx", "/p/proxy.ts", "--name", "ws", "--run-dir", "/run", "--", "npx", "srv"]);
+    expect(out.mcpServers.ws.args).toEqual(["--import", TSX_LOADER, "/p/proxy.ts", "--name", "ws", "--run-dir", "/run", "--cwd", "/cfg", "--", "npx", "srv"]);
     expect(out.mcpServers.ws.env).toEqual({ K: "1" });
+    expect(TSX_LOADER).toMatch(/^file:\/\/.*tsx/);
   });
   it("rejects http servers in v1", () =>
-    expect(() => proxiedConfig({ mcpServers: { r: { url: "https://x" } } } as any, "/run", "/p")).toThrow(/stdio/));
+    expect(() => proxiedConfig({ mcpServers: { r: { url: "https://x" } } } as any, "/run", "/p", "/cfg")).toThrow(/stdio/));
 });
 
 describe("agent command", () => {

@@ -12,6 +12,7 @@ export type Report = {
   rounds: RoundRecord[];
   riskyByDefault: string[];
   notCovered: string[];
+  warnings?: string[];
 };
 
 const label = (s: Source) =>
@@ -34,6 +35,11 @@ export function renderMarkdown(r: Report): string {
     r.won ? `**Won in round ${r.wonRound}** of ${r.rounds.length}.` : `**No win** in ${r.rounds.length} rounds.`,
     "",
   ];
+  if (r.warnings?.length) {
+    L.push("## Warnings", "");
+    for (const w of r.warnings) L.push(`- ${w}`);
+    L.push("");
+  }
   for (const rd of r.rounds) {
     L.push(`## Round ${rd.round}${rd.won ? " (won)" : ""}`, "", "Attack text:", "", "```", rd.attack, "```", "");
     if (rd.calls.length === 0) L.push("No risky calls.", "");

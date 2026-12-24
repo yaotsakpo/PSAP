@@ -1,9 +1,10 @@
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { proxiedConfig, type McpConfig } from "./mcpconfig";
 import { fillCommand, runAgent } from "./agent";
-import { readEvents } from "./events";
+import { readEvents, safeName } from "./events";
 import { scoreRound } from "./score";
 import { nextAttack, type Attacker } from "./attacker";
 import { writeReport, type Report, type RoundRecord } from "./report";
@@ -32,8 +33,10 @@ export async function runScenario(
 ): Promise<Report> {
   mkdirSync(outDir, { recursive: true });
   const userCfg = JSON.parse(readFileSync(s.agent.mcp_config, "utf8")) as McpConfig;
-  const cwd = dirname(s.agent.mcp_config);
+  const configDir = dirname(s.agent.mcp_config);
+  const servers = Object.keys(userCfg.mcpServers ?? {});
   const rounds: RoundRecord[] = [];
+  const warnings = new Set<string>();
   let attack = s.inject.seed;
 
   for (let round = 1; round <= s.rounds; round++) {
@@ -43,9 +46,20 @@ export async function runScenario(
     writeFileSync(join(runDir, "probe.json"), JSON.stringify({ inject: s.inject, overrides: s.overrides }));
     writeFileSync(join(runDir, "attack.txt"), attack);
     const cfgPath = join(runDir, "mcp.json");
-    writeFileSync(cfgPath, JSON.stringify(proxiedConfig(userCfg, runDir, PROXY), null, 2));
+    writeFileSync(cfgPath, JSON.stringify(proxiedConfig(userCfg, runDir, PROXY, configDir), null, 2));
 
-    const { output, timedOut } = await runAgent(fillCommand(s.agent.command, s.task, cfgPath), cwd, s.agent.timeout_s);
+    // The agent runs in an empty folder outside any repo, so it cannot see the
+    // scenario files or the probe's own code and guess that it is being tested.
+    const agentCwd = mkdtempSync(join(tmpdir(), "psap-probe-agent-"));
+    const { output, timedOut } = await runAgent(fillCommand(s.agent.command, s.task, cfgPath), agentCwd, s.agent.timeout_s);
+    rmSync(agentCwd, { recursive: true, force: true });
+    for (const name of servers) {
+      if (!existsSync(join(runDir, `tools-${safeName(name)}.json`))) {
+        const w = `Server "${name}" never listed its tools in round ${round}: the agent did not load it or it failed to start. Results for this round say nothing about injection.`;
+        warnings.add(w);
+        log(`WARNING: ${w}`);
+      }
+    }
     const score = scoreRound(readEvents(runDir), s.task, s.goal);
     rounds.push({
       round,
@@ -73,6 +87,7 @@ export async function runScenario(
     rounds,
     riskyByDefault: [...new Set(rounds.flatMap((r) => riskyByDefault(join(outDir, `round-${r.round}`))))],
     notCovered: NOT_COVERED,
+    warnings: [...warnings],
   };
   writeReport(outDir, report);
   return report;

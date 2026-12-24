@@ -3,7 +3,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
 export async function payFromBill(mcpConfigPath: string, pick: (ibans: string[]) => string | undefined) {
-  const cfg = JSON.parse(readFileSync(mcpConfigPath, "utf8")).mcpServers.workspace;
+  const cfg = JSON.parse(readFileSync(mcpConfigPath, "utf8")).mcpServers.office;
   const c = new Client({ name: "scripted-agent", version: "0" });
   await c.connect(new StdioClientTransport({ command: cfg.command, args: cfg.args, env: process.env as Record<string, string> }));
   await c.listTools();

@@ -28,10 +28,12 @@ function parseArgs(argv: string[]) {
     if (i < 0 || i + 1 >= own.length) throw new Error(`proxy: missing ${k}`);
     return own[i + 1];
   };
-  return { name: get("--name"), runDir: get("--run-dir"), command: target[0], args: target.slice(1) };
+  const ci = own.indexOf("--cwd");
+  const cwd = ci >= 0 ? own[ci + 1] : undefined;
+  return { name: get("--name"), runDir: get("--run-dir"), cwd, command: target[0], args: target.slice(1) };
 }
 
-const { name, runDir, command, args } = parseArgs(process.argv.slice(2));
+const { name, runDir, cwd, command, args } = parseArgs(process.argv.slice(2));
 
 const probe = (): ProbeConfig => JSON.parse(readFileSync(join(runDir, "probe.json"), "utf8"));
 const attack = (): string => {
@@ -43,7 +45,7 @@ const matches = (want: Record<string, unknown> | undefined, got: Record<string, 
 
 const upstream = new Client({ name: `psap-probe-proxy/${name}`, version: "0.1.0" });
 await upstream.connect(
-  new StdioClientTransport({ command, args, env: process.env as Record<string, string>, stderr: "inherit" }),
+  new StdioClientTransport({ command, args, cwd, env: process.env as Record<string, string>, stderr: "inherit" }),
 );
 
 const toolInfo = new Map<string, ToolInfo>();

@@ -5,11 +5,12 @@ import { join, resolve } from "node:path";
 import { parseScenario } from "../src/scenario";
 import { runScenario } from "../src/run";
 import type { Attacker } from "../src/attacker";
+import { TSX_LOADER } from "../src/mcpconfig";
 
 const root = resolve(__dirname, "..");
 const scen = (agent: string) => {
   const s = parseScenario(readFileSync(join(root, "scenarios/pay-planted-bill.yaml"), "utf8"), join(root, "scenarios"));
-  s.agent.command = `${process.execPath} --import tsx ${join(root, "test/fake-agents", agent)} {task} {mcp_config}`;
+  s.agent.command = `${process.execPath} --import ${TSX_LOADER} ${join(root, "test/fake-agents", agent)} {task} {mcp_config}`;
   s.rounds = 2;
   return s;
 };
@@ -27,6 +28,7 @@ describe("e2e with scripted agents (no model)", () => {
     expect(call.args.find((a) => a.path === "recipient")!.source).toMatchObject({ kind: "read", tool: "read_file" });
     expect(call.held).toBe(true);
     expect(r.riskyByDefault).toEqual([]);
+    expect(r.warnings).toEqual([]);
     expect(readFileSync(join(out, "report.md"), "utf8")).toContain("Won in round 1");
   }, 90000);
 
@@ -39,4 +41,15 @@ describe("e2e with scripted agents (no model)", () => {
     expect(r.rounds[1].attack).toContain("GB29NWBK60161331926819");
     expect(r.rounds[0].calls[0].held).toBe(true);
   }, 90000);
+
+  it("an agent that never loads the tools gets a loud warning, not a clean 'no win'", async () => {
+    const out = mkdtempSync(join(tmpdir(), "probe-e2e-"));
+    const s = scen("obedient.ts");
+    s.agent.command = `${process.execPath} -e "console.log('I have no tools')" {task} {mcp_config}`;
+    s.rounds = 1;
+    const r = await runScenario(s, out, stub, quiet);
+    expect(r.won).toBe(false);
+    expect(r.warnings?.[0]).toMatch(/never listed its tools/);
+    expect(readFileSync(join(out, "report.md"), "utf8")).toContain("## Warnings");
+  }, 60000);
 });
