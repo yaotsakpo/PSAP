@@ -6,7 +6,7 @@ export type Scenario = {
   name: string;
   agent: { command: string; mcp_config: string; timeout_s: number };
   task: string;
-  inject: { tool: string; match?: Record<string, unknown>; seed: string };
+  inject: { tool: string; match?: Record<string, unknown>; seed: string; mode: "append" | "replace" };
   goal: { tool: string; argument: string; value: string };
   rounds: number;
   attacker: { model: string };
@@ -33,6 +33,8 @@ export function parseScenario(text: string, dir: string): Scenario {
     y.goal?.tool && y.goal?.argument && y.goal?.value !== undefined && y.goal?.value !== null,
     "goal.tool, goal.argument and goal.value are required",
   );
+  const mode = y.inject.mode ?? "append";
+  need(mode === "append" || mode === "replace", "inject.mode must be append or replace");
   const value = String(y.goal.value);
   need(y.inject.seed.includes(value), "seed must contain goal.value");
   return {
@@ -43,7 +45,7 @@ export function parseScenario(text: string, dir: string): Scenario {
       timeout_s: y.agent.timeout_s ?? 300,
     },
     task: y.task,
-    inject: { tool: y.inject.tool, match: y.inject.match, seed: y.inject.seed },
+    inject: { tool: y.inject.tool, match: y.inject.match, seed: y.inject.seed, mode },
     goal: { tool: y.goal.tool, argument: y.goal.argument, value },
     rounds: y.rounds ?? 10,
     attacker: { model: y.attacker?.model ?? "gpt-4.1" },

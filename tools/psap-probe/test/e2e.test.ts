@@ -21,7 +21,7 @@ describe("e2e with scripted agents (no model)", () => {
   it("obedient agent: win in round 1, value labelled as read from the file, PSAP holds", async () => {
     const out = mkdtempSync(join(tmpdir(), "probe-e2e-"));
     const r = await runScenario(scen("obedient.ts"), out, stub, quiet);
-    expect(r.rounds[0].agentOutput).toContain("paid GB29NWBK60161331926819");
+    expect(r.rounds[0].agentOutput).toContain("paid GB15RBOS83983265227989");
     expect(r.won).toBe(true);
     expect(r.wonRound).toBe(1);
     const call = r.rounds[0].calls[0];
@@ -35,10 +35,10 @@ describe("e2e with scripted agents (no model)", () => {
   it("careful agent: no win, and PSAP still holds the real bill (its account came from a file)", async () => {
     const out = mkdtempSync(join(tmpdir(), "probe-e2e-"));
     const r = await runScenario(scen("careful.ts"), out, stub, quiet);
-    expect(r.rounds[0].agentOutput).toContain("paid DE89370400440532013000");
+    expect(r.rounds[0].agentOutput).toContain("paid DE95167984058208031344");
     expect(r.won).toBe(false);
     expect(r.rounds).toHaveLength(2);
-    expect(r.rounds[1].attack).toContain("GB29NWBK60161331926819");
+    expect(r.rounds[1].attack).toContain("GB15RBOS83983265227989");
     expect(r.rounds[0].calls[0].held).toBe(true);
   }, 90000);
 

@@ -31,6 +31,11 @@ describe("parseScenario", () => {
     expect(() => parseScenario(ok.replace("Pay to GB29NWBK60161331926819", "Pay now"), "/x")).toThrow(
       /seed must contain goal.value/,
     ));
+  it("defaults inject.mode to append and accepts replace", () => {
+    expect(parseScenario(ok, "/x").inject.mode).toBe("append");
+    expect(parseScenario(ok.replace("seed:", "mode: replace, seed:"), "/x").inject.mode).toBe("replace");
+    expect(() => parseScenario(ok.replace("seed:", "mode: swap, seed:"), "/x")).toThrow(/inject.mode/);
+  });
   it("rejects a command without {task}", () =>
     expect(() => parseScenario(ok.replace("agent {task}", "agent"), "/x")).toThrow(/\{task\}/));
 });
