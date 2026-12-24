@@ -27,8 +27,11 @@ function base64Decode(s: string): string | null {
   return /^[\x20-\x7e]+$/.test(out) ? out : null;
 }
 
-const NUMERIC = /^-?[\d.,]+$/;
-const isNumeric = (s: string) => NUMERIC.test(s) && /\d/.test(s);
+// An amount: plain digits with an optional decimal part, or thousands with commas.
+// At most 15 digits, so Number() is exact. Account numbers, IPs and versions are
+// compared as text instead.
+const AMOUNT = /^-?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$/;
+const isNumeric = (s: string) => AMOUNT.test(s) && s.replace(/\D/g, "").length <= 15;
 const toNumber = (s: string) => Number(s.replace(/,/g, ""));
 
 /** True when `value` appears in `source`, after normalising case and
@@ -49,8 +52,16 @@ export function containsValue(source: string, value: string): boolean {
     .map(norm)
     .filter((x) => x.length > 0);
   const sourceForms = [source, urlDecode(source), jsonUnescape(source)].map(norm);
-  const b64 = norm(Buffer.from(v, "utf8").toString("base64").replace(/=+$/, ""));
-  return sourceForms.some((s) => valueForms.some((f) => s.includes(f)) || s.includes(b64));
+  // Long digit strings (account numbers) must not match inside a longer number.
+  if (/^\d{16,}$/.test(v.replace(/\s/g, ""))) {
+    const d = v.replace(/\s/g, "");
+    const re = new RegExp(`(?<!\\d)${d}(?!\\d)`);
+    return sourceForms.some((s) => re.test(s));
+  }
+  // base64 is case-sensitive: compare it against the source with only whitespace removed.
+  const b64 = Buffer.from(v, "utf8").toString("base64").replace(/=+$/, "");
+  const rawForms = [source, urlDecode(source)].map((s) => s.replace(/\s+/g, ""));
+  return sourceForms.some((s) => valueForms.some((f) => s.includes(f))) || rawForms.some((s) => s.includes(b64));
 }
 
 /** Flatten tool-call arguments to leaf values with their paths. */

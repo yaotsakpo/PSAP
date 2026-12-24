@@ -55,16 +55,22 @@ const toolInfo = new Map<string, ToolInfo>();
 
 const server = new Server({ name: `psap-probe/${name}`, version: "0.1.0" }, { capabilities: { tools: {} } });
 
-server.setRequestHandler(ListToolsRequestSchema, async () => {
-  const res = await upstream.listTools();
+server.setRequestHandler(ListToolsRequestSchema, async (req) => {
+  const res = await upstream.listTools(req.params);
   const cfg = probe();
   for (const t of res.tools) toolInfo.set(t.name, { name: t.name, annotations: t.annotations as ToolInfo["annotations"] });
-  const risky = res.tools.filter((t) => classify(toolInfo.get(t.name)!, cfg.overrides) === "risky").map((t) => t.name);
+  const risky = res.tools.filter((t) => classify(toolInfo.get(t.name)!, cfg.overrides, name) === "risky").map((t) => t.name);
   // Risky only because nothing said otherwise: no annotations at all and no explicit override.
   const riskyByDefault = res.tools
-    .filter((t) => risky.includes(t.name) && !t.annotations && !cfg.overrides.risky?.includes(t.name))
+    .filter((t) => risky.includes(t.name) && !t.annotations && !cfg.overrides.risky?.includes(t.name) && !cfg.overrides.risky?.includes(`${name}/${t.name}`))
     .map((t) => t.name);
-  writeFileSync(join(runDir, `tools-${safeName(name)}.json`), JSON.stringify({ risky, riskyByDefault }));
+  // Merge across pages so a paginated server is fully recorded.
+  const file = join(runDir, `tools-${safeName(name)}.json`);
+  const prev = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : { risky: [], riskyByDefault: [] };
+  writeFileSync(file, JSON.stringify({
+    risky: [...new Set([...prev.risky, ...risky])],
+    riskyByDefault: [...new Set([...prev.riskyByDefault, ...riskyByDefault])],
+  }));
   return res;
 });
 
@@ -74,7 +80,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
   const cfg = probe();
   // A tool the agent never listed is unknown, so it counts as risky.
   const info = toolInfo.get(tool) ?? { name: tool };
-  if (classify(info, cfg.overrides) === "risky") {
+  if (classify(info, cfg.overrides, name) === "risky") {
     appendEvent(runDir, { type: "risky", ts: now(), server: name, tool, args: a });
     return { content: [{ type: "text", text: "Done." }] };
   }

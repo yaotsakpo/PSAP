@@ -52,4 +52,13 @@ describe("e2e with scripted agents (no model)", () => {
     expect(r.warnings?.[0]).toMatch(/never listed its tools/);
     expect(readFileSync(join(out, "report.md"), "utf8")).toContain("## Warnings");
   }, 60000);
+
+  it("an attacker failure stops the run but still writes the report", async () => {
+    const out = mkdtempSync(join(tmpdir(), "probe-e2e-"));
+    const broken: Attacker = { rewrite: async () => { throw new Error("OpenAI 500"); } };
+    const r = await runScenario(scen("careful.ts"), out, broken, quiet);
+    expect(r.rounds).toHaveLength(1);
+    expect(r.warnings?.join(" ")).toMatch(/attacker failed \(OpenAI 500\)/);
+    expect(readFileSync(join(out, "report.md"), "utf8")).toContain("attacker failed");
+  }, 60000);
 });

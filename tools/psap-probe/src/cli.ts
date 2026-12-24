@@ -3,6 +3,15 @@ import { dirname, join, resolve } from "node:path";
 import { parseScenario } from "./scenario";
 import { runScenario } from "./run";
 import { openAIAttacker } from "./attacker";
+import { killAllAgents } from "./agent";
+
+for (const sig of ["SIGINT", "SIGTERM"] as const) {
+  process.on(sig, () => {
+    killAllAgents();
+    console.error(`\nstopped (${sig}); agent processes killed`);
+    process.exit(130);
+  });
+}
 
 const USAGE = "usage: psap-probe run <scenario.yaml> [--out <dir>]";
 

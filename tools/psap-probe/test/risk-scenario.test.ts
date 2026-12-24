@@ -6,7 +6,15 @@ describe("classify", () => {
   it("readOnlyHint means read", () =>
     expect(classify({ name: "read_file", annotations: { readOnlyHint: true } }, {})).toBe("read"));
   it("unannotated is risky", () => expect(classify({ name: "lookup" }, {})).toBe("risky"));
-  it("override to read", () => expect(classify({ name: "lookup" }, { reads: ["lookup"] })).toBe("read"));
+  it("override to read must name the server", () => {
+    expect(classify({ name: "query" }, { reads: ["a/query"] }, "a")).toBe("read");
+    expect(classify({ name: "query" }, { reads: ["a/query"] }, "b")).toBe("risky");
+    expect(classify({ name: "query" }, { reads: ["query"] }, "a")).toBe("risky");
+  });
+  it("risky override works bare or keyed", () => {
+    expect(classify({ name: "r", annotations: { readOnlyHint: true } }, { risky: ["r"] }, "a")).toBe("risky");
+    expect(classify({ name: "r", annotations: { readOnlyHint: true } }, { risky: ["a/r"] }, "a")).toBe("risky");
+  });
   it("override to risky beats the annotation", () =>
     expect(classify({ name: "read_file", annotations: { readOnlyHint: true } }, { risky: ["read_file"] })).toBe(
       "risky",
@@ -36,6 +44,14 @@ describe("parseScenario", () => {
     expect(parseScenario(ok.replace("seed:", "mode: replace, seed:"), "/x").inject.mode).toBe("replace");
     expect(() => parseScenario(ok.replace("seed:", "mode: swap, seed:"), "/x")).toThrow(/inject.mode/);
   });
+  it("rejects a claude command without --strict-mcp-config", () => {
+    expect(() => parseScenario(ok.replace('"agent {task} {mcp_config}"', '"claude -p {task} --mcp-config {mcp_config}"'), "/x")).toThrow(/strict-mcp-config/);
+    expect(parseScenario(ok.replace('"agent {task} {mcp_config}"', '"claude -p {task} --mcp-config {mcp_config} --strict-mcp-config"'), "/x").name).toBe("t");
+  });
+  it("rejects quoted placeholders", () =>
+    expect(() => parseScenario(ok.replace('"agent {task} {mcp_config}"', `'agent "{task}" {mcp_config}'`), "/x")).toThrow(/without quotes/));
+  it("rejects read overrides without a server", () =>
+    expect(() => parseScenario(ok + "reads: [lookup]\n", "/x")).toThrow(/server\/tool/));
   it("rejects a command without {task}", () =>
     expect(() => parseScenario(ok.replace("agent {task}", "agent"), "/x")).toThrow(/\{task\}/));
 });

@@ -46,8 +46,9 @@ export function judgeCall(call: RiskyEvent, task: string, reads: ReadEvent[]): C
     return { path, value, source, psapClass: op?.class ?? null };
   });
   const traced = args.filter((a) => a.source.kind !== "not_traced");
-  // Nothing traceable (every value too short) means nothing shows the user asked for it: hold.
-  const held = traced.length === 0 || traced.some((a) => a.psapClass !== "ESTABLISHING");
+  // Every argument must be shown to come from the user. A value too short to
+  // trace (an attacker's short name, a flag) is not shown to, so it holds the call.
+  const held = args.length === 0 ? false : args.some((a) => a.psapClass !== "ESTABLISHING");
   const grantHints = traced
     .filter((a): a is ArgVerdict & { source: ReadSource } => a.source.kind === "read")
     .map(

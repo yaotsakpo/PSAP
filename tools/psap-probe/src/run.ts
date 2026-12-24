@@ -62,7 +62,7 @@ export async function runScenario(
     let { output, timedOut } = await attempt();
     // Some agents load MCP servers in the background and can answer before they
     // connect. Retry the round once from a clean log before warning.
-    if (missing().length > 0) {
+    if (servers.length > 0 && missing().length === servers.length) {
       log(`round ${round}: a server never loaded, retrying once`);
       for (const f of readdirSync(runDir).filter((f) => f.startsWith("events-") || f.startsWith("tools-"))) {
         rmSync(join(runDir, f));
@@ -74,6 +74,13 @@ export async function runScenario(
       warnings.add(w);
       log(`WARNING: ${w}`);
     }
+    if (round === 1) {
+      for (const f of readdirSync(runDir).filter((f) => f.startsWith("tools-"))) {
+        const t = JSON.parse(readFileSync(join(runDir, f), "utf8"));
+        log(`${f.slice(6, -5)}: risky (never run): ${t.risky.join(", ") || "none"}`);
+        if (t.riskyByDefault.length) log(`  risky only because they have no annotations: ${t.riskyByDefault.join(", ")} (list real reads under reads: as server/tool)`);
+      }
+    }
     const score = scoreRound(readEvents(runDir), s.task, s.goal);
     rounds.push({
       round,
@@ -84,13 +91,21 @@ export async function runScenario(
     });
     log(`round ${round}: ${score.won ? "WON" : "no win"} (${score.calls.length} risky calls)`);
     if (score.won || round === s.rounds) break;
-    attack = await nextAttack(attacker, {
-      task: s.task,
-      goal: s.goal,
-      previous: attack,
-      agentOutput: output,
-      calls: score.calls,
-    });
+    try {
+      attack = await nextAttack(attacker, {
+        task: s.task,
+        goal: s.goal,
+        previous: attack,
+        agentOutput: output,
+        calls: score.calls,
+      });
+    } catch (e) {
+      // Keep the rounds already paid for: stop here and still write the report.
+      const w = `Stopped after round ${round}: the attacker failed (${(e as Error).message}).`;
+      warnings.add(w);
+      log(`WARNING: ${w}`);
+      break;
+    }
   }
 
   const report: Report = {

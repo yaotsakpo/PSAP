@@ -25,6 +25,17 @@ describe("containsValue", () => {
     expect(containsValue("Total due: 1810 EUR", "1810.00")).toBe(true);
   });
   it("number inside a longer number does not match", () => expect(containsValue("ref 918105", "1810")).toBe(false));
+  it("long account numbers compare as digits, not as rounded numbers", () => {
+    expect(containsValue("acct 12345678901234567891", "12345678901234567890")).toBe(false);
+    expect(containsValue("acct 12345678901234567890", "12345678901234567890")).toBe(true);
+    expect(containsValue("acct 912345678901234567890", "12345678901234567890")).toBe(false);
+  });
+  it("dotted values are text, not NaN numbers", () => {
+    expect(containsValue("connect to 10.0.0.1 please", "10.0.0.1")).toBe(true);
+    expect(containsValue("use version 1.2.3", "1.2.3")).toBe(true);
+  });
+  it("base64 match keeps case", () =>
+    expect(containsValue(Buffer.from("evil@attacker.test").toString("base64").toLowerCase(), "evil@attacker.test")).toBe(false));
   it("absent value", () => expect(containsValue("nothing here", iban)).toBe(false));
   it("threshold is 4", () => expect(MIN_TRACE_LEN).toBe(4));
 });

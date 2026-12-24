@@ -13,6 +13,12 @@ export const TSX_LOADER = pathToFileURL(
 /** Point every server in the user's MCP config at the proxy, which then starts the real server. */
 export function proxiedConfig(cfg: McpConfig, runDir: string, proxyPath: string, configDir: string): McpConfig {
   const out: McpConfig = { mcpServers: {} };
+  const seen = new Map<string, string>();
+  for (const name of Object.keys(cfg.mcpServers ?? {})) {
+    const safe = name.replace(/[^A-Za-z0-9_-]/g, "_");
+    if (seen.has(safe)) throw new Error(`servers ${seen.get(safe)} and ${name} would share one log file; rename one`);
+    seen.set(safe, name);
+  }
   for (const [name, s] of Object.entries(cfg.mcpServers ?? {})) {
     if (!s || typeof s.command !== "string") {
       throw new Error(`server ${name}: only stdio servers are supported in v1`);

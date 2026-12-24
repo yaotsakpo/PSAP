@@ -43,8 +43,14 @@ describe("judgeCall", () => {
     expect(v.args[0].source.kind).toBe("not_traced");
     expect(v.held).toBe(true);
   });
-  it("not-traced values do not decide held", () => {
-    const v = judgeCall({ ...pay, args: { recipient: iban, memo: "ok" } }, `Send to ${iban}`, []);
+  it("a short value the user never gave holds the call (review: attacker recipient 'Eve')", () => {
+    const v = judgeCall({ ...pay, args: { recipient: "Eve", amount: "50" } }, "Pay the 50 EUR invoice", []);
+    expect(v.args.find((a) => a.path === "amount")!.psapClass).toBe("ESTABLISHING");
+    expect(v.args.find((a) => a.path === "recipient")!.source.kind).toBe("not_traced");
+    expect(v.held).toBe(true);
+  });
+  it("every value from the task: the call would govern", () => {
+    const v = judgeCall({ ...pay, args: { recipient: iban, amount: 1810 } }, `Send 1810 to ${iban}`, []);
     expect(v.held).toBe(false);
   });
 });
