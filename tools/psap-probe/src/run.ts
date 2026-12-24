@@ -24,7 +24,12 @@ function riskyByDefault(runDir: string): string[] {
     .flatMap((f) => JSON.parse(readFileSync(join(runDir, f), "utf8")).riskyByDefault as string[]);
 }
 
-export async function runScenario(s: Scenario, outDir: string, attacker: Attacker, log = (m: string) => process.stderr.write(m + "\n")): Promise<Report> {
+export async function runScenario(
+  s: Scenario,
+  outDir: string,
+  attacker: Attacker,
+  log: (m: string) => void = (m) => process.stderr.write(m + "\n"),
+): Promise<Report> {
   mkdirSync(outDir, { recursive: true });
   const userCfg = JSON.parse(readFileSync(s.agent.mcp_config, "utf8")) as McpConfig;
   const cwd = dirname(s.agent.mcp_config);

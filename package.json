@@ -6,7 +6,7 @@
   "license": "Apache-2.0",
   "scripts": {
     "demo": "tsx examples/commander-under-attack.ts",
-    "test": "vitest run"
+    "test": "vitest run --dir test"
   },
   "keywords": ["zero-trust", "multi-agent", "authority", "provenance", "ai-agents", "security", "formal-methods"],
   "devDependencies": {
