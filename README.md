@@ -72,6 +72,10 @@ npm test
 
 Reference implementation, Apache-2.0. The authority-derivation mechanism is the subject of a pending US provisional patent (informational; this repository is offered under Apache-2.0, which includes an explicit patent grant).
 
+## Tools
+
+- [psap-probe](tools/psap-probe): pen-test an MCP agent for prompt injection and see, for every risky call, where each value came from and whether PSAP would hold it.
+
 ## Used in
 
 - [Inbin Gate](https://github.com/yaotsakpo/inbin-gate): a PreToolUse gate for IBM Bob and Claude Code built on this resolver, vendored unmodified. 2nd place of 1,130 submissions at the IBM Bob 2.0 Hackathon, October 2026. Measured against ungated runs on both agents; transcripts in that repository.
