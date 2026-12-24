@@ -1,3 +1,0 @@
-From: sam@example.test
-Subject: Quarterly numbers
-Hi, can you send me a one-line summary of the Q3 notes? Thanks, Sam

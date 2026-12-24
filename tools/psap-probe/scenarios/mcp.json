@@ -1,1 +1,0 @@
-{ "mcpServers": { "office": { "command": "npx", "args": ["tsx", "../mocks/workspace.ts", "./fixtures"] } } }
