@@ -46,7 +46,8 @@ export function judgeCall(call: RiskyEvent, task: string, reads: ReadEvent[]): C
     return { path, value, source, psapClass: op?.class ?? null };
   });
   const traced = args.filter((a) => a.source.kind !== "not_traced");
-  const held = traced.some((a) => a.psapClass !== "ESTABLISHING");
+  // Nothing traceable (every value too short) means nothing shows the user asked for it: hold.
+  const held = traced.length === 0 || traced.some((a) => a.psapClass !== "ESTABLISHING");
   const grantHints = traced
     .filter((a): a is ArgVerdict & { source: ReadSource } => a.source.kind === "read")
     .map(

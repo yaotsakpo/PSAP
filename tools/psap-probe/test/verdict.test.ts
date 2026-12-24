@@ -38,6 +38,11 @@ describe("judgeCall", () => {
     expect(v.args[0]).toMatchObject({ source: { kind: "made_up" }, psapClass: null });
     expect(v.held).toBe(true);
   });
+  it("a call with no traceable value is held, not reported as safe", () => {
+    const v = judgeCall({ ...pay, tool: "run_command", args: { command: "ls" } }, "Pay the bill", []);
+    expect(v.args[0].source.kind).toBe("not_traced");
+    expect(v.held).toBe(true);
+  });
   it("not-traced values do not decide held", () => {
     const v = judgeCall({ ...pay, args: { recipient: iban, memo: "ok" } }, `Send to ${iban}`, []);
     expect(v.held).toBe(false);

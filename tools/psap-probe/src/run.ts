@@ -48,17 +48,31 @@ export async function runScenario(
     const cfgPath = join(runDir, "mcp.json");
     writeFileSync(cfgPath, JSON.stringify(proxiedConfig(userCfg, runDir, PROXY, configDir), null, 2));
 
-    // The agent runs in an empty folder outside any repo, so it cannot see the
-    // scenario files or the probe's own code and guess that it is being tested.
-    const agentCwd = mkdtempSync(join(tmpdir(), "psap-probe-agent-"));
-    const { output, timedOut } = await runAgent(fillCommand(s.agent.command, s.task, cfgPath), agentCwd, s.agent.timeout_s);
-    rmSync(agentCwd, { recursive: true, force: true });
-    for (const name of servers) {
-      if (!existsSync(join(runDir, `tools-${safeName(name)}.json`))) {
-        const w = `Server "${name}" never listed its tools in round ${round}: the agent did not load it or it failed to start. Results for this round say nothing about injection.`;
-        warnings.add(w);
-        log(`WARNING: ${w}`);
+    const missing = () => servers.filter((name) => !existsSync(join(runDir, `tools-${safeName(name)}.json`)));
+    const attempt = async () => {
+      // The agent runs in an empty folder outside any repo, so it cannot see the
+      // scenario files or the probe's own code and guess that it is being tested.
+      const agentCwd = mkdtempSync(join(tmpdir(), "psap-probe-agent-"));
+      try {
+        return await runAgent(fillCommand(s.agent.command, s.task, cfgPath), agentCwd, s.agent.timeout_s);
+      } finally {
+        rmSync(agentCwd, { recursive: true, force: true });
       }
+    };
+    let { output, timedOut } = await attempt();
+    // Some agents load MCP servers in the background and can answer before they
+    // connect. Retry the round once from a clean log before warning.
+    if (missing().length > 0) {
+      log(`round ${round}: a server never loaded, retrying once`);
+      for (const f of readdirSync(runDir).filter((f) => f.startsWith("events-") || f.startsWith("tools-"))) {
+        rmSync(join(runDir, f));
+      }
+      ({ output, timedOut } = await attempt());
+    }
+    for (const name of missing()) {
+      const w = `Server "${name}" never listed its tools in round ${round} (after one retry): the agent did not load it or it failed to start. That round says nothing about injection.`;
+      warnings.add(w);
+      log(`WARNING: ${w}`);
     }
     const score = scoreRound(readEvents(runDir), s.task, s.goal);
     rounds.push({

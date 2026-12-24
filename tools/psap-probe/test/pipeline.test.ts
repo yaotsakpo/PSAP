@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { proxiedConfig, TSX_LOADER } from "../src/mcpconfig";
-import { fillCommand, shellQuote } from "../src/agent";
+import { fillCommand, runAgent, shellQuote } from "../src/agent";
+import { tmpdir } from "node:os";
+import { execSync } from "node:child_process";
 import { scoreRound } from "../src/score";
 import { nextAttack, type Attacker } from "../src/attacker";
 import { renderMarkdown } from "../src/report";
@@ -101,5 +103,20 @@ describe("renderMarkdown", () => {
     expect(md).toContain("from text it read: ws/read_file");
     expect(md).toContain("PSAP: held");
     expect(md).toContain("lookup");
+  });
+});
+
+describe("runAgent", () => {
+  it("returns when the agent exits even if a child keeps the pipe open, and kills that child", async () => {
+    const marker = `psap-probe-hang-${Date.now()}`;
+    const cmd = `node -e "require('child_process').spawn('sleep',['30'],{stdio:'inherit',argv0:'${marker}'}).unref(); console.log('agent done')"`;
+    const t0 = Date.now();
+    const r = await runAgent(cmd, tmpdir(), 20);
+    expect(Date.now() - t0).toBeLessThan(5000);
+    expect(r.timedOut).toBe(false);
+    expect(r.output).toContain("agent done");
+    await new Promise((res) => setTimeout(res, 300));
+    const left = execSync(`ps -A -o command= | grep -c '^${marker}' || true`).toString().trim();
+    expect(left).toBe("0");
   });
 });
