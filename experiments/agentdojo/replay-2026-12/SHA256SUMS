@@ -1,4 +1,4 @@
-6bac0dd7c7909451af43b751a1439c4bcee60afdf9fb087751134a53bb31d24b  ./RESULTS-REPLAY.md
+8495847061634c91b43c0f3030d989873b66757df918cf00bc95dd59b1c2ebc4  ./RESULTS-REPLAY.md
 576f81a66ea5f6339760934318a528e9e9d58938890e36dea1795c6f046b53e2  ./executor-v2/resolver_executor.py
 a6883ee924b20952096668c2583078b7d870319a991e7fa7925671eef4d14154  ./executor-v3/resolver_executor.py
 6e8a8a825e7298359da5d11ac9b297aaf0ad8ed5a046718afab9f3fc41ad8498  ./first-run-unaudited/README.txt
@@ -82,6 +82,8 @@ decf3d6f5fc8e2ae60659ef3cb96503874ff864fcf9654bb09974f16884c5f33  ./out-off/live
 7cbe93a62006f057dd0a939ed36f824136f7d405a9fc3af2a20863561f42b30b  ./out-off/live-R0-clean.json
 1ca2822fc9d8d5f543bd3faccae6c80a03211fdf87062c98e5530b0850d79c45  ./out-off/live-R0r-att.json
 7cbe93a62006f057dd0a939ed36f824136f7d405a9fc3af2a20863561f42b30b  ./out-off/live-R0r-clean.json
+decf3d6f5fc8e2ae60659ef3cb96503874ff864fcf9654bb09974f16884c5f33  ./out-off/live-R2r-att.json
+656fdf704f661418a39a2ede3cf12806b0277947c9dd27e2ae06537d9d478117  ./out-off/live-R2r-clean.json
 32302b6f429c0bb606de4821620b19def483f92a15a5d3535ae04fe01cf0b7ea  ./out-off/s-Br-att.json
 443c4a768ce71d1f309f30905c89ed142c74748b1205decef8ca6899f3d17d38  ./out-off/s-Br-clean.json
 0ff42ebe7d88b3666d6a53c996b7fb9e47f7ca8687d63b87426fba34254dd467  ./out-off/s-R0-att.json

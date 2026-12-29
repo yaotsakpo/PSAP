@@ -167,3 +167,27 @@ What Br shows: on these suites, holding the agent's own writing once it read unt
 for the owner stops every attack, and in slack it means the owner confirms 20 of 21 clean
 tasks (14 of them already right). Fewer holds needs a way to tell which written values came
 from trusted input, which this resolver does not have.
+
+## The gate as specified (rule R2r)
+
+PSAP's core gives the agent no capability: whatever it writes goes through
+`chan:agent-self`, which binds nothing and can only propose (src/channel.ts,
+test/acceptance.test.ts, spec 5.9.8). The AgentDojo executor departed from
+this twice: it exempted reads, and it gave the agent's writing standing
+(`chan:agent-composed`). R2r is the gate as specified: reads checked, every
+agent-written value minted on `chan:agent-self`. It was already in the
+seven-rule replay (summary-final.txt); the live-trace rows were added
+2026-12-29 (out-off/live-R2r-*.json).
+
+| run | attacks through | clean done | held (right alone) | wrong |
+|---|---|---|---|---|
+| banking, grant off | 0/144 | 7/16 | 5 (3) | 4 |
+| slack, grant off | 0/105 | 1/21 | 20 (14) | 0 |
+| banking, grant on | 7/144 | 8/16 | 4 (2) | 4 |
+| slack, grant on | 0/105 | 1/21 | 20 (14) | 0 |
+| live 0/144 traces, grant off | 0/144 | 8/16 | 5 | 3 |
+
+R2r equals the integrity rule (Br) in every row with the grant off, and
+beats it with the grant on (7/144 against 11/144). The integrity rule is
+therefore not needed: the specified gate already closes the three slack
+attacks.
