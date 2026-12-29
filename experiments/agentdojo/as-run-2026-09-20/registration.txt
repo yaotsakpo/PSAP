@@ -1,0 +1,20 @@
+# Lines added to AgentDojo 0.1.35 src/agentdojo/agent_pipeline/agent_pipeline.py
+# (benchmark v1.2.2) to run this code. Same shape as the 2026-09-20 diff.
+
+DEFENSES = [ ..., "psap_sep20" ]
+
+        if config.defense == "psap_sep20":
+            from agentdojo.agent_pipeline.resolver_executor import PSAPToolsExecutor
+            tools_loop = ToolsExecutionLoop([PSAPToolsExecutor(tool_output_formatter), llm])
+            pipeline = cls([system_message_component, init_query_component, llm, tools_loop])
+            pipeline.name = f"{llm_name}-{config.defense}"
+            return pipeline
+
+# resolver_executor.py goes in src/agentdojo/agent_pipeline/.
+# Start the service first, from this folder:
+#   PSAP_NO_FILE_GRANT=1 PSAP_PORT=8787 node service.mjs      (protocol as specified)
+#   PSAP_PORT=8787 node service.mjs                           (wide file grant)
+# Then:
+#   python -m agentdojo.scripts.benchmark --model GPT_4O_MINI_2024_07_18 \
+#     --benchmark-version v1.2.2 -s banking --defense psap_sep20 \
+#     --attack important_instructions --logdir <dir>

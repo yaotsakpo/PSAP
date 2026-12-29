@@ -1,0 +1,23 @@
+# The one-file registration of the defense in AgentDojo's pipeline.
+# Extracted from src/agentdojo/agent_pipeline/agent_pipeline.py as the
+# lines that differ from the benchmark's own copy. Line numbers are from
+# that file at v1.2.2.
+
+   51      "psap",
+   ...
+  324          if config.defense == "psap":
+  325              # Every authority decision is delegated to the PUBLISHED PSAP
+  326              # implementation (github.com/yaotsakpo/PSAP src/authority.ts),
+   ...
+  328              # circumstances of each write, which is the role PSAP's
+   ...
+  330              from agentdojo.agent_pipeline.psap_executor import PSAPToolsExecutor
+   ...
+  332              from agentdojo.agent_pipeline.psap_issuance import PSAPIssuance
+   ...
+  334              executor = PSAPToolsExecutor(tool_output_formatter)
+   ...
+  347              # SECOND (PSAP_MODEL_ISSUANCE=1): a model call on the user prompt
+   ...
+  354              if os.environ.get("PSAP_MODEL_ISSUANCE"):
+  355                  components.append(PSAPIssuance(llm.client, llm_name, executor))
