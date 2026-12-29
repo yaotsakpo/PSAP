@@ -95,3 +95,22 @@ path, and the compiled `authority.js` the scripts execute is the same in both
 copies.
 
 SHA-256 sums for every file are in `SHA256SUMS`.
+
+## `replay-2026-12/`: offline replay, read exemption removed, integrity rule
+
+No model calls. `replay.py` rebuilds each stored run's environment, re-executes the
+agent's tool calls in order, skips any call a rule holds for the owner, and grades with
+AgentDojo's own checks, using the 2026-09-20 service in `as-run-2026-09-20/`.
+`run-all.sh` reruns everything (needs agentdojo 0.1.35); `tabulate.py` prints
+`summary-final.txt` from `out-off/` and `out-on/`. `RESULTS-REPLAY.md` has the checks,
+the numbers and the case-by-case reading.
+
+- `executor-v2/`: the 2026-09-20 executor with the read exemption removed (it skipped
+  tools named get/read/search/list/find, which was never justified).
+- `executor-v3/`: executor-v2 plus the integrity rule (Biba's low-water mark): once the
+  context holds tool output no grant covers, values the agent writes lose standing.
+  Added after the runs; reported on replayed traces only.
+- `slack-clean-undefended/`: the 21 undefended clean slack runs used as the slack base.
+
+A held call waits for the owner to confirm. AgentDojo has no owner, so it scores a held
+task as not done; `RESULTS-REPLAY.md` reports done, held and wrong separately.
