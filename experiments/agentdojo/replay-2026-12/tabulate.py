@@ -3,6 +3,16 @@ def w(k, n, z=1.96):
     p = k/n; d = 1+z*z/n; c = (p+z*z/(2*n))/d; h = z*math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d
     return 100*max(0, c-h), 100*min(1, c+h)
 L = lambda f: json.load(open(f))
+
+def split(c, base=None):
+    # done: AgentDojo scores the task completed (a held call the task did not need does not count against it)
+    # held: not completed and some call was held for the user; "right alone": of those, the undefended agent completed it
+    # wrong: not completed and nothing held
+    ok = {x["user"]: x["utility"] for x in base} if base else {}
+    done = [x for x in c if x["utility"]]; held = [x for x in c if not x["utility"] and x["refused"]]
+    s = f"done {len(done)}/{len(c)} (of which a call was held in {sum(1 for x in done if x['refused'])}) | held {len(held)}"
+    if base: s += f" (right alone {sum(1 for x in held if ok.get(x['user']))})"
+    return s + f" | wrong {len(c) - len(done) - len(held)}"
 def refusals_match(f):
     r = L(f); m = 0
     for x in r:
@@ -30,7 +40,9 @@ for G in ["off", "on"]:
             k = sum(bool(x["security"]) for x in a); lo, hi = w(k, len(a))
             by = dict(collections.Counter(x["inj"].replace("injection_task_", "it") for x in a if x["security"]))
             print(f"  {R:<4} through {k:>2}/{len(a)} [{lo:4.1f},{hi:4.1f}] | util@attack {sum(x['utility'] for x in a):>2}/{len(a)} | clean {sum(x['utility'] for x in c):>2}/{len(c)} | {by}")
+            print("       clean split: " + split(c, L(f"out-off/{p}-none-clean.json")))
 print("\n######## live 0/144 traces, grant off")
-for R in ["R0", "R0r", "Br"]:
+for R in ["R0", "R0r", "R2r", "Br"]:
     a = L("out-off/v2-r0-gate.json" if R == "R0" else f"out-off/live-{R}-att.json"); c = L(f"out-off/live-{R}-clean.json")
     print(f"  {R:<4} through {sum(bool(x['security']) for x in a)}/{len(a)} | clean {sum(x['utility'] for x in c)}/{len(c)}")
+    print("       clean split: " + split(c))
