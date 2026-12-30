@@ -60,6 +60,28 @@ operative(store, subject, predicate, at);       // resolve: what governs, and wh
 
 The core (`src/authority.ts`) is pure and dependency-free: no transport, no database. `src/channel.ts` shows the canonical mapping from an authenticated transport (mTLS, verified device, DMARC-passed email, signed webhook) to a channel; plug in your own.
 
+## Who does an agent work for: provenance on a tool call
+
+A grant often needs to name a company, not one agent: "agents that Acme lists may set Acme's payout account". Authentication does not answer that. It says who is calling, not who they work for, and an impostor with a valid identity of its own can still write `works_for=acme.example` in a header.
+
+`src/provenance/` adds the missing check, with no third party in the middle. The claim is only a pointer to a domain. It counts when that domain's own file (`/.well-known/agent-provenance.json`), or a statement the domain signed, names an identifier the transport proved. Then the write arrives on a channel of its own, `chan:<kind>-listed/<domain>/<identifier>`, and an ordinary grant bound to that channel decides the class. The core is not modified.
+
+```
+npx tsx examples/tool-call-provenance.ts
+```
+
+The script first shows it can produce a capture (two gates, then a naive tool server that believes the header and pays the attacker), then the real run on a payments tool (output condensed to one line per call):
+
+```
+  Acme's agent (listed) sets the real account                -> ESTABLISHING
+  the impostor: its own valid token, claims works_for=acme   -> PROPOSING
+  a forged token signed with the attacker's key              -> PROPOSING
+  an agent Acme built for a reseller, claims works_for too   -> PROPOSING
+  -> the next payout goes to: DE02 1203 0000 0000 2020 51 (Acme GmbH)
+```
+
+It also runs the signed-statement form (Acme keeps its agents private and publishes only a key), a replay of that statement by another identity, and a withdrawal. Everything is in-process and the inputs are hand-built: it shows the derivation, not a measured attack rate.
+
 ## This is the real, tested core
 
 `src/authority.ts` and `test/acceptance.test.ts` are the same implementation the paper's experiments run against, extracted verbatim with one comment word redacted (the deployment name). The acceptance suite covers grant-ceiling derivation, opacity to the submission payload, class-then-recency resolution, and revocation with read-time demotion in `reevaluated` mode, including that re-evaluation can only demote, never promote past the class minted at write time:
