@@ -4,13 +4,50 @@
   "description": "Predicate-Scoped Authority Protocol: provable authority resolution between mutually-untrusted agents. Originated as the Inbin Context Protocol (inbin.dev).",
   "type": "module",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yaotsakpo/PSAP.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./provenance": {
+      "types": "./dist/provenance/index.d.ts",
+      "import": "./dist/provenance/index.js"
+    }
+  },
+  "bin": {
+    "psap-provenance": "dist/provenance/cli.js"
+  },
+  "files": [
+    "dist",
+    "NOTICE"
+  ],
   "scripts": {
     "demo": "tsx examples/commander-under-attack.ts",
     "demo:provenance": "tsx examples/tool-call-provenance.ts",
-    "test": "vitest run --dir test"
+    "test": "vitest run --dir test",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
-  "keywords": ["zero-trust", "multi-agent", "authority", "provenance", "ai-agents", "security", "formal-methods"],
+  "keywords": [
+    "zero-trust",
+    "multi-agent",
+    "authority",
+    "provenance",
+    "ai-agents",
+    "security",
+    "formal-methods"
+  ],
   "devDependencies": {
+    "@types/node": "^20.19.43",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8"

@@ -20,8 +20,8 @@
  * absence, and whoever can take a file down must not be able to get honest
  * agents held (commission versus omission).
  */
-import { isListed, isListedAgent, type AgentId, type Claim, type ListEntry, type Relation } from "./format";
-import { verifyStatement, type StatementKey } from "./statement";
+import { isListed, isListedAgent, type AgentId, type Claim, type ListEntry, type Relation } from "./format.js";
+import { verifyStatement, type StatementKey } from "./statement.js";
 
 export type ListLookupResult =
   | { state: "ok"; entries: ListEntry[]; /** The domain's public keys for signed statements, when it publishes any. */ keys?: StatementKey[] }

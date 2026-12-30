@@ -82,6 +82,12 @@ The script first shows it can produce a capture (two gates, then a naive tool se
 
 It also runs the signed-statement form (Acme keeps its agents private and publishes only a key), a replay of that statement by another identity, and a withdrawal. Everything is in-process and the inputs are hand-built: it shows the derivation, not a measured attack rate.
 
+The check is also usable by itself, as `psap/provenance`: the verifier, a locked-down HTTPS lookup of the domain's file with a cache, and a small command line tool. See [docs/provenance.md](docs/provenance.md).
+
+```
+npx -p psap psap-provenance check inbin.dev w38287@in.inbin.dev
+```
+
 ## This is the real, tested core
 
 `src/authority.ts` and `test/acceptance.test.ts` are the same implementation the paper's experiments run against, extracted verbatim with one comment word redacted (the deployment name). The acceptance suite covers grant-ceiling derivation, opacity to the submission payload, class-then-recency resolution, and revocation with read-time demotion in `reevaluated` mode, including that re-evaluation can only demote, never promote past the class minted at write time:

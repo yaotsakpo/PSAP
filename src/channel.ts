@@ -16,7 +16,7 @@
  *   unverified/unknown -> chan:<kind>-unverified/<principal>
  * and a capability is only ever bound to a *-verified channel.
  */
-import type { ChannelContext } from "./authority";
+import type { ChannelContext } from "./authority.js";
 
 /** A transport's verdict on who it authenticated. Domain-agnostic:
  *  the transport (not the message) fills this in. `verified` is true

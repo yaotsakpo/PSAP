@@ -23,9 +23,9 @@
  * domain has no "/", and "acme.example.evil.test/" does not start with
  * "acme.example/".
  */
-import type { ChannelContext } from "../authority";
-import { normalizeDomain } from "./format";
-import type { ProvenanceRecord } from "./verify";
+import type { ChannelContext } from "../authority.js";
+import { normalizeDomain } from "./format.js";
+import type { ProvenanceRecord } from "./verify.js";
 
 export function listedPrincipal(domain: string): string {
   return `principal:domain/${domain}`;

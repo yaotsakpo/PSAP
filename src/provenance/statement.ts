@@ -33,7 +33,7 @@
  * Pure: node:crypto and format.ts only.
  */
 import { createPrivateKey, createPublicKey, generateKeyPairSync, sign, verify, type KeyObject } from "node:crypto";
-import { normalizeDomain, parseList, RELATIONS, type ListEntry, type Relation } from "./format";
+import { normalizeDomain, parseList, RELATIONS, type ListEntry, type Relation } from "./format.js";
 
 export const STATEMENT_HEADER = "X-Agent-Provenance-Statement";
 export const STATEMENT_TYP = "agent-provenance+jws";
