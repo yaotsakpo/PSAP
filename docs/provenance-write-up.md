@@ -8,7 +8,7 @@ I had to answer these questions for Inbin, the inbox product I build for agents.
 
 The first way is a central issuer. One service checks each agent, gives it a certificate, and every receiver asks that service. The advantage is one place to ask. The inconvenients are bigger to me: every receiver has to trust the same company, Acme needs an account there before its agents count, and when that service is down nobody can check anything.
 
-The second way is to ask Acme. Acme puts a small file on its own website, at `https://acme.com/.well-known/agent-provenance.json`, with the agents that work for it. The receiver reads the file. Android does the same thing with `assetlinks.json`, where a website lists the apps that can act for it. The advantage is that nobody stands in the middle and Acme stays the only one who can speak for Acme. The cost is that Acme has to publish a file, and that the file is public.
+The second way is to ask Acme. Acme puts a small file on its own website, at `https://acme.com/.well-known/agent-provenance.json`, with the agents that work for it. The receiver reads the file. Android does something close with `assetlinks.json`, a file where a website lists the apps that are allowed to open its links. The advantage is that nobody stands in the middle and Acme stays the only one who can speak for Acme. The cost is that Acme has to publish a file, and that the file is public.
 
 I chose the second way, because the only party who really knows if an agent works for Acme is Acme.
 
