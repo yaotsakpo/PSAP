@@ -2,18 +2,18 @@
 
 Check who an AI agent works for, with no third party in the middle.
 
-An agent says "I work for acme.com". `psap/provenance` answers one question: does acme.com say so too? It reads the list acme.com publishes on its own domain, or a statement acme.com signed, and matches it against an identifier your transport already proved (a DMARC-passing sender address, or a verified issuer and subject).
+An agent says "I work for acme.com". `@inbin/psap/provenance` answers one question: does acme.com say so too? It reads the list acme.com publishes on its own domain, or a statement acme.com signed, and matches it against an identifier your transport already proved (a DMARC-passing sender address, or a verified issuer and subject).
 
 Zero runtime dependencies. Node 20 or later. Apache-2.0.
 
 ```
-npm install psap
+npm install @inbin/psap
 ```
 
 ## Try it
 
 ```
-npx -p psap psap-provenance check inbin.dev w38287@in.inbin.dev
+npx -p @inbin/psap psap-provenance check inbin.dev w38287@in.inbin.dev
 ```
 
 ```json
@@ -58,7 +58,7 @@ An entry matches when any one of its identifiers is one you proved. Two relation
 ## Use it in a receiver
 
 ```ts
-import { claimsFromRaw, statementsFromRaw, createListLookup, verifyClaims } from "psap/provenance";
+import { claimsFromRaw, statementsFromRaw, createListLookup, verifyClaims } from "@inbin/psap/provenance";
 
 const lookup = createListLookup(); // safe HTTPS fetch + in-memory cache; make one and keep it
 
@@ -89,7 +89,7 @@ To keep the cache somewhere shared, pass your own: `createListLookup({ cache: { 
 ## Use it in a sender
 
 ```ts
-import { claimHeader } from "psap/provenance";
+import { claimHeader } from "@inbin/psap/provenance";
 const headers = claimHeader("acme.com", "vendor.io");
 // { "X-Agent-Provenance": "works_for=acme.com, built_by=vendor.io" }
 ```
@@ -101,8 +101,8 @@ Then ask acme.com to add your sending address to its file.
 A domain that does not want to publish every agent in a public file can sign a statement and hand it to the agent. The agent carries it in `X-Agent-Provenance-Statement`. The receiver checks it against the public keys under `keys` in the same file.
 
 ```
-npx -p psap psap-provenance keygen 2027-01 ./acme-provenance.pem
-npx -p psap psap-provenance sign --domain acme.com --email billing-agent@acme.com --kid 2027-01 --key ./acme-provenance.pem --days 90
+npx -p @inbin/psap psap-provenance keygen 2027-01 ./acme-provenance.pem
+npx -p @inbin/psap psap-provenance sign --domain acme.com --email billing-agent@acme.com --kid 2027-01 --key ./acme-provenance.pem --days 90
 ```
 
 A statement is a compact JWS (EdDSA, `typ: agent-provenance+jws`) with `iss`, `relation`, `identifiers`, `iat` and `exp`. It can live for 366 days at most and is 900 characters at most. The verifier reads the list first, then statements.

@@ -28,4 +28,4 @@ Email is only one transport. In the PSAP repo I wrote the same check for a tool 
 
 A `listed` record is only information. It does not give the agent any permission, the owner of the inbox still decides what a listed agent of Acme can change. In addition to that, the check is only as good as the domain: a lookalike domain can list its own agents and they will be `listed` for that lookalike domain. The receiver caches the file for 10 minutes, so an agent that Acme removes can still read as listed during 10 minutes. And one path has not run on real traffic yet: matching by issuer and subject is covered by tests only, because no app on Inbin has an identity issuer today.
 
-The check now lives in the PSAP repo with no dependency, as `psap/provenance`. The next step is that Inbin uses this single copy instead of its own.
+The check now lives in the PSAP repo with no dependency, as `@inbin/psap/provenance`. The next step is that Inbin uses this single copy instead of its own.

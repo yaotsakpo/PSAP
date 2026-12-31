@@ -1,4 +1,4 @@
-/** psap/provenance: who an agent works for, checked against the named domain. */
+/** @inbin/psap/provenance: who an agent works for, checked against the named domain. */
 export {
   PROVENANCE_HEADER, PROVENANCE_PATH, PROVENANCE_LIST_MAX_BYTES, RELATIONS,
   claimHeader, claimsFromRaw, isListed, isListedAgent, listUrl, normalizeDomain, normalizeIssuer, parseList,

@@ -1,5 +1,5 @@
 {
-  "name": "psap",
+  "name": "@inbin/psap",
   "version": "0.1.0",
   "description": "Predicate-Scoped Authority Protocol: provable authority resolution between mutually-untrusted agents. Originated as the Inbin Context Protocol (inbin.dev).",
   "type": "module",
@@ -29,6 +29,9 @@
     "dist",
     "NOTICE"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "demo": "tsx examples/commander-under-attack.ts",
     "demo:provenance": "tsx examples/tool-call-provenance.ts",
